@@ -1,7 +1,7 @@
 # Assembly
 
 Assembly code is the code that actually runs on your computer by the processor. For instance take some C code:
-```
+```void.c
 #include <stdio.h>
 
 void main(void)
@@ -85,7 +85,7 @@ In order to execute this function all we need to do is:
 * Then request an interrupt on libc using INT 80h.
 * We then compile, link and run it again.
 
-```hello.asm
+```helloworld.asm
 SECTION .data
 msg     db      'Hello World!', 0Ah
  
@@ -106,8 +106,8 @@ _start:
 ```
 
 ```
-~$ nasm -f elf helloworld.asm
-~$ ld -m elf_i386 helloworld.o -o helloworld
-~$ ./helloworld
+$ nasm -f elf helloworld.asm
+$ ld -m elf_i386 helloworld.o -o helloworld
+$ ./helloworld
 Hello World!
 ```
