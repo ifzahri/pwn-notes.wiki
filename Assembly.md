@@ -72,3 +72,42 @@ $ ./hello
 hello world!
 Segmentation fault
 ```
+Adter the program ran, we got a segmentation fault, it's because computer programs can be thought of as a long strip of instructions that are loaded into memory and divided up into sections (or segments). This general pool of memory is shared between all programs and can be used to store variables, instructions, other programs or anything really. Each segment is given an address so that information stored in that section can be found later.
+
+To execute a program that loaded, we can use `global label _start`, this label is used to tell the operating system, which memory in program that can be found and executed. The memory is accessed following the program logic (sequentially). It's important for the program to add where to begin and where to end the execution. The result is the program continued to executing sequentially, the next address. It caused the program to choke and terminate the process instead leaving us the error message that says 'Segmentation Fault', to prevent this, we can call `sys_exit` at the end of programs to tell the program when the process is terminated and return the memory back to general pool.
+
+`sys_exit` has a simple function definition. In the Linux System Call Table it is allocated OPCODE 1 and is passed a single argument through `EBX`.
+
+In order to execute this function all we need to do is:
+
+* Load `EBX` with 0 to pass zero to the function meaning 'zero errors'.
+* Load `EAX` with 1 to call `sys_exit`.
+* Then request an interrupt on libc using INT 80h.
+* We then compile, link and run it again.
+
+```
+SECTION .data
+msg     db      'Hello World!', 0Ah
+ 
+SECTION .text
+global  _start
+ 
+_start:
+ 
+    mov     edx, 13
+    mov     ecx, msg
+    mov     ebx, 1
+    mov     eax, 4
+    int     80h
+ 
+    mov     ebx, 0      ; return 0 status on exit - 'No Errors'
+    mov     eax, 1      ; invoke SYS_EXIT (kernel opcode 1)
+    int     80h
+```
+
+```
+~$ nasm -f elf helloworld.asm
+~$ ld -m elf_i386 helloworld.o -o helloworld
+~$ ./helloworld
+Hello World!
+```
