@@ -12,7 +12,7 @@ void main(void)
 
 After creating the program, it doesn't necessarily run directly using that code. The purpose of languages like C, is that we can program without having to really deal with assembly code. We write code that is handed to a compiler, and the compiler takes that code and generates assembly code that will accomplish whatever the C code tells it to. Then the assembly code is what is actually ran on the processor. After the code get compiled, it should look like this.
 
-```
+```main.asm
 0000000000001135 <main>:
     1135:       55                      push   rbp
     1136:       48 89 e5                mov    rbp,rsp
@@ -85,7 +85,7 @@ In order to execute this function all we need to do is:
 * Then request an interrupt on libc using INT 80h.
 * We then compile, link and run it again.
 
-```
+```hello.asm
 SECTION .data
 msg     db      'Hello World!', 0Ah
  
