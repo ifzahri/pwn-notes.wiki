@@ -38,4 +38,40 @@ The top of the stack can be analyzed
 0xff984aec  0x080491c0 0xf7efe000
 ```
 Huh, something's been pushed onto the stack - the value `0x080491c0`. This looks like it's in the binary - but where?
+```
+[...]
+0x080491b6      054a2e0000     add eax, 0x2e4a
+0x080491bb      e8b2ffffff     call sym.unsafe
+0x080491c0      90             nop
+[...]
+```
+It's the instruction after the call to `unsafe`. Why? This is how the program knows where to return to after `unsafe` has finished.
 
+But as we're interested in binary exploitation, let's see how we can possibly break this. First, let's disassemble `unsafe` and break on the `ret` instruction; `ret` is the equivalent of `pop eip`, which will get the saved return pointer we just analysed on the stack into the `eip` register. Then let's continue and spam a bunch of characters into the input and see how that could affect it.
+```
+[0x08049172]> db 0x080491aa
+[0x08049172]> dc
+Overflow me
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+```
+```
+[0x080491aa]> pxw @ 0xff984aec
+0xff984aec  0x41414141 0x41414141 0x41414141 0x41414141  AAAAAAAAAAAAAAAA
+```
+It's quite simple - we inputted more data than the program expected, which resulted in us overwriting more of the stack than the developer expected. The saved return pointer is also on the stack, meaning we managed to overwrite it. As a result, on the `ret`, the value popped into `eip` won't be in the previous function but rather `0x41414141`. Let's check with `ds`.
+```
+[0x080491aa]> ds
+[0x41414141]>
+```
+And look at the new prompt - `0x41414141`. Let's run `dr eip` to make sure that's the value in `eip`:
+```
+[0x41414141]> dr eip
+0x41414141
+```
+Yup, it is! We've successfully hijacked the program execution! Let's see if it crashes when we let it run with `dc`.
+```
+[0x41414141]> dc
+child stopped with signal 11
+[+] SIGNAL 11 errno=0 addr=0x41414141 code=1 ret=0
+```
+If you cause the program to crash outside of a debugger, it will usually say `Segmentation Fault`, which could mean a variety of things, but usually that you have overwritten `EIP`.
